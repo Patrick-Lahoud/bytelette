@@ -208,3 +208,4 @@ Never write secret values in the site files, this manual, plans, reports, commit
 ## Repo notes
 
 - 2026-12-25 — Upkeep: checked `main` against the last build. The app source did not change since build 227 and the SEO commit (`8fad922`). No build change; `APP_BUILD` stays 227. The live GitHub Pages files match `main`.
+- 2026-12-27 — Upkeep: synced with the live build. All 212 live app files match `main` byte for byte, so no app file changed. No build change; `APP_BUILD` stays 227.
