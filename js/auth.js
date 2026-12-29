@@ -1,6 +1,7 @@
 // Real accounts through Supabase. No library: the few calls we need go
 // straight to the auth and REST endpoints, so the app still opens with no
-// network. The session stays on the device. The password never does.
+// network. The session stays on the device. Bytelette has no passwords:
+// sign-in and sign-up both use a short code sent to the email.
 
 import { SUPABASE, EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=228";
 import {
@@ -12,9 +13,6 @@ import {
   announceSession
 } from "./session.js?v=228";
 
-const RECOVERY_KEY = "bytelette.recovery.v1";
-const VERIFIER_KEY = "bytelette.recovery.pkce.v1";
-const RESET_NOTICE_KEY = "bytelette.reset.notice.v1";
 const TIMEOUT = 12000;
 
 // The persistent session key. Exported so the app can react when another tab
@@ -24,6 +22,9 @@ export { SESSION_STORAGE_KEY, sessionUser, currentAccount, isSignedIn };
 // Supabase's default email OTP lasts one hour. The server still decides:
 // this only helps us pick a clearer message when a code is clearly old.
 const CODE_EXPIRY_MS = 60 * 60 * 1000;
+
+// Keys from the removed password reset flow. Signing out still clears them.
+const LEGACY_RESET_KEYS = ["bytelette.recovery.v1", "bytelette.recovery.pkce.v1", "bytelette.reset.notice.v1"];
 
 function codeOk(token) {
   return /^\d+$/.test(token) && token.length >= EMAIL_CODE_MIN_LENGTH && token.length <= EMAIL_CODE_MAX_LENGTH;
@@ -51,28 +52,15 @@ function clearSession() {
   }
 }
 
-export function rememberResetNotice(kind) {
+function clearLegacyResetKeys() {
   try {
-    sessionStorage.setItem(RESET_NOTICE_KEY, String(kind || ""));
+    LEGACY_RESET_KEYS.forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
   } catch {
-    /* the reset screen can still ask for a new email */
+    /* nothing to clear */
   }
-}
-
-export function takeResetNotice() {
-  try {
-    const kind = sessionStorage.getItem(RESET_NOTICE_KEY) || "";
-    sessionStorage.removeItem(RESET_NOTICE_KEY);
-    return kind;
-  } catch {
-    return "";
-  }
-}
-
-export function resetNoticeText(kind) {
-  if (kind === "expired") return "That reset link has expired or was already used. Send a new reset email below.";
-  if (kind === "link") return "That reset link did not work. Send a new reset email below, or type the code from the email if your email has one.";
-  return kind || "";
 }
 
 /* ---------- one small request helper ---------- */
@@ -116,19 +104,10 @@ function errorText(json) {
   return [json.error_code, json.msg, json.message, json.error_description, json.error].filter(Boolean).join(" ");
 }
 
-function plainError(json, status) {
-  const message = errorText(json);
-  if (/invalid login credentials|invalid_grant|invalid_credentials/i.test(message)) return "Email or password is not right.";
-  if (/already registered|already been registered|already exists/i.test(message)) {
-    return "An account with this email already exists. Sign in instead.";
-  }
-  if (/email.*invalid|invalid.*email/i.test(message)) return "That email does not look right.";
-  if (/password/i.test(message) && /(6|8|short|length|characters)/i.test(message)) {
-    return "The password is too short. Use eight characters or more.";
-  }
-  if (status === 429) return "Too many tries. Wait a minute, then try again.";
-  if (status === 0) return "No connection. Check your network and try again.";
-  return "Something went wrong. Try again.";
+// Only a bad email address. "Email link is invalid" is a code error, not an
+// email error.
+function badEmail(raw) {
+  return /unable to validate email|invalid email|invalid_email|invalid format/i.test(raw);
 }
 
 /* ---------- checks used by the screens ---------- */
@@ -136,60 +115,6 @@ function plainError(json, status) {
 export function emailOk(email) {
   const value = String(email).trim();
   return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value);
-}
-
-// 0 = too short, 1 = valid but plain, 2 = good, 3 = strong.
-// A password of 8 or more characters is always valid.
-export function passwordScore(password) {
-  const value = String(password);
-  if (value.length < 8) return 0;
-  let points = 1;
-  if (value.length >= 12) points += 1;
-  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) points += 1;
-  if (/[0-9]/.test(value)) points += 1;
-  if (/[^A-Za-z0-9]/.test(value)) points += 1;
-  if (points >= 4) return 3;
-  if (points >= 2) return 2;
-  return 1;
-}
-
-function missingBits(value) {
-  const bits = [];
-  if (!/[A-Z]/.test(value)) bits.push("a capital letter");
-  if (!/[a-z]/.test(value)) bits.push("a lowercase letter");
-  if (!/[0-9]/.test(value)) bits.push("a number");
-  if (!/[^A-Za-z0-9]/.test(value)) bits.push("a symbol");
-  return bits;
-}
-
-function listBits(bits) {
-  if (!bits.length) return "";
-  if (bits.length === 1) return bits[0];
-  return `${bits.slice(0, -1).join(", ")} or ${bits[bits.length - 1]}`;
-}
-
-export function passwordLine(password) {
-  if (!password) return { text: "Eight characters or more.", tone: "" };
-  const value = String(password);
-  if (value.length < 8) {
-    const left = 8 - value.length;
-    return { text: `Too short. Add ${left} more character${left === 1 ? "" : "s"}.`, tone: "bad" };
-  }
-  const bits = missingBits(value);
-  const score = passwordScore(value);
-  if (score <= 1) {
-    return {
-      text: bits.length ? `Good. That works. Add ${listBits(bits)} to make it stronger.` : "Strong. Good to go.",
-      tone: bits.length ? "warn" : "good"
-    };
-  }
-  if (score === 2) {
-    return {
-      text: bits.length ? `Good. Add ${listBits(bits)} to make it stronger.` : "Strong. Good to go.",
-      tone: bits.length ? "warn" : "good"
-    };
-  }
-  return { text: "Strong. Good to go.", tone: "good" };
 }
 
 // Keep the page the visitor wanted before sign-in (for example Friends).
@@ -214,7 +139,7 @@ export function takeNextPage() {
   }
 }
 
-/* ---------- sign up, log in, log out ---------- */
+/* ---------- the session, one shape for every way in ---------- */
 
 function keepFrom(payload, name) {
   const user = payload.user || {};
@@ -230,71 +155,23 @@ function keepFrom(payload, name) {
   return session;
 }
 
-export async function createAccount({ name, email, password }) {
-  const cleanName = String(name).trim();
-  const cleanEmail = String(email).trim().toLowerCase();
-
-  if (cleanName.length < 2) return { ok: false, field: "name", message: "Two letters or more, please." };
-  if (!emailOk(cleanEmail)) return { ok: false, field: "email", message: "That email does not look right." };
-  if (String(password).length < 8) return { ok: false, field: "password", message: "Eight characters or more." };
-
-  const res = await api("/auth/v1/signup", {
-    method: "POST",
-    body: { email: cleanEmail, password, data: { name: cleanName } }
-  });
-
-  if (res.offline) {
-    return { ok: false, field: "email", message: "No connection. Making an account needs the network once." };
-  }
-  if (!res.ok) {
-    const message = plainError(res.json, res.status);
-    const field = /already|email/i.test(message) ? "email" : "password";
-    return { ok: false, field, message };
-  }
-  if (!res.json || !res.json.access_token) {
-    return { ok: false, field: "email", message: "We could not sign you in. Try signing in." };
-  }
-
-  const session = keepFrom(res.json, cleanName);
-  if (!session.user_id) return { ok: false, field: "email", message: "Something went wrong. Try again." };
-  return { ok: true, name: cleanName };
-}
-
-export async function signIn({ email, password }) {
-  const cleanEmail = String(email).trim().toLowerCase();
-  if (!emailOk(cleanEmail)) return { ok: false, field: "email", message: "That email does not look right." };
-  if (!password) return { ok: false, field: "password", message: "Type your password." };
-
-  const res = await api("/auth/v1/token?grant_type=password", {
-    method: "POST",
-    body: { email: cleanEmail, password }
-  });
-
-  if (res.offline) {
-    return { ok: false, field: "email", message: "No connection. Signing in needs the network." };
-  }
-  if (!res.ok) {
-    const message = plainError(res.json, res.status);
-    return { ok: false, field: "password", message };
-  }
-
-  const session = keepFrom(res.json, "");
-  if (!session.user_id) return { ok: false, field: "password", message: "Something went wrong. Try again." };
-  return { ok: true, name: session.name || "" };
-}
-
-/* ---------- email sign-in code, sent by Supabase ---------- */
+/* ---------- email code, sent by Supabase ---------- */
 
 // Supabase's Magic Link email template must show {{ .Token }} to print the
-// code. The request itself uses the built-in OTP endpoint.
-export async function requestEmailCode(email) {
+// code. The request itself uses the built-in OTP endpoint. The same call
+// signs in an old account and creates a new one, so the answer never says
+// whether the email already has an account.
+export async function requestEmailCode(email, { name } = {}) {
   const cleanEmail = String(email).trim().toLowerCase();
   if (!emailOk(cleanEmail)) return { ok: false, field: "email", message: "That email does not look right." };
 
-  // create_user keeps the answer the same for a new email and an old one.
+  const body = { email: cleanEmail, create_user: true };
+  const cleanName = String(name || "").trim();
+  if (cleanName.length >= 2) body.data = { name: cleanName };
+
   const res = await api("/auth/v1/otp", {
     method: "POST",
-    body: { email: cleanEmail, create_user: true }
+    body
   });
 
   if (res.offline) return { ok: false, offline: true, message: "No connection. Check your network and try again." };
@@ -304,17 +181,27 @@ export async function requestEmailCode(email) {
   if (res.ok) return { ok: true };
 
   const raw = errorText(res.json);
-  if (/invalid.*email|email.*invalid|unable to validate email/i.test(raw)) {
+  if (badEmail(raw)) {
     return { ok: false, field: "email", message: "That email does not look right." };
   }
-  return { ok: false, message: "We could not send a code right now. Try again." };
+  return { ok: false, message: "We could not send a code right now. Try again in a moment." };
 }
 
-export async function verifyEmailCode({ email, code, sentAt }) {
+async function saveName(token, name) {
+  if (!token) return false;
+  const res = await api("/auth/v1/user", {
+    method: "PUT",
+    token,
+    body: { data: { name } }
+  });
+  return !!(res.ok && res.json && res.json.user_metadata && res.json.user_metadata.name === name);
+}
+
+export async function verifyEmailCode({ email, code, sentAt, name }) {
   const cleanEmail = String(email).trim().toLowerCase();
   const token = String(code || "").trim().replace(/\s+/g, "");
   if (!emailOk(cleanEmail)) return { ok: false, field: "email", message: "That email does not look right." };
-  if (!codeOk(token)) return { ok: false, field: "code", message: "Enter the code from your email." };
+  if (!codeOk(token)) return { ok: false, field: "code", message: "Enter the 6-digit code from your email." };
 
   const res = await api("/auth/v1/verify", {
     method: "POST",
@@ -322,186 +209,41 @@ export async function verifyEmailCode({ email, code, sentAt }) {
   });
 
   if (res.offline) return { ok: false, message: "No connection. Check your network and try again." };
-  if (res.status === 429) {
+  const raw = errorText(res.json);
+  if (res.status === 429 || /rate limit|too many attempts/i.test(raw)) {
     return { ok: false, rateLimited: true, message: "Too many tries. Wait a minute, then try again." };
   }
   if (!res.ok) {
-    const raw = errorText(res.json);
-    if (/invalid.*email|email.*invalid/i.test(raw)) {
+    if (badEmail(raw)) {
       return { ok: false, field: "email", message: "That email does not look right." };
     }
-    // Supabase returns the same otp_expired error for a wrong, used, or old
-    // code. The local request time only picks the clearer message.
+    // Supabase returns "Token has expired or is invalid" for a wrong, used or
+    // old code. The local send time picks the clearer message for an old code.
     const old = sentAt && Date.now() - sentAt > CODE_EXPIRY_MS;
+    if (old || (/expired/i.test(raw) && !/invalid|wrong/i.test(raw))) {
+      return { ok: false, code: "expired", message: "That code has expired. Send a new code." };
+    }
     return {
       ok: false,
-      code: old ? "expired" : "wrong",
-      message: old
-        ? "That code has expired. Send a new code."
-        : "That code is wrong or has expired. Check the code. Then try again or send a new code."
+      code: "wrong",
+      message: "That code is wrong. Check the code and try again, or send a new code."
     };
   }
 
   const session = keepFrom(res.json || {}, "");
   if (!session.user_id) return { ok: false, message: "Something went wrong. Try again." };
-  return { ok: true, name: session.name || "" };
-}
 
-/* ---------- password reset through Supabase ---------- */
-
-export async function requestPasswordReset(email) {
-  const cleanEmail = String(email).trim().toLowerCase();
-  if (!emailOk(cleanEmail)) return { ok: false, field: "email", message: "That email does not look right." };
-
-  // Send the link to the site root. Tokens arrive in the fragment (or ?code=),
-  // and the app picks them up before the router chooses a screen.
-  const root = new URL("./", location.href).href;
-  const res = await api("/auth/v1/recover", {
-    method: "POST",
-    body: { email: cleanEmail, redirect_to: root }
-  });
-
-  if (res.offline) return { ok: false, offline: true, message: "No connection. Check your network and try again." };
-  if (res.status === 429) {
-    return { ok: false, rateLimited: true, message: "Too many requests. Wait a minute, then try again." };
-  }
-  if (res.ok) return { ok: true };
-
-  const raw = errorText(res.json);
-  if (/invalid.*email|email.*invalid|unable to validate email/i.test(raw)) {
-    return { ok: false, field: "email", message: "That email does not look right." };
-  }
-  // Never tell the screen whether the email has an account.
-  if (res.status >= 400 && res.status < 500) return { ok: true };
-  return { ok: false, message: "We could not send a reset email right now. Try again." };
-}
-
-export async function updatePassword({ accessToken, password }) {
-  if (!accessToken) {
-    return { ok: false, expired: true, message: "That reset link has expired. Send a new one." };
-  }
-  if (String(password).length < 8) {
-    return { ok: false, field: "password", message: "Eight characters or more." };
-  }
-
-  const res = await api("/auth/v1/user", {
-    method: "PUT",
-    token: accessToken,
-    body: { password }
-  });
-
-  if (res.offline) return { ok: false, message: "No connection. Check your network and try again." };
-  if (res.ok) return { ok: true };
-
-  const raw = errorText(res.json);
-  if (res.status === 401 || res.status === 403 || /expired|invalid.*token|invalid.*jwt/i.test(raw)) {
-    return { ok: false, expired: true, message: "That reset link has expired. Send a new one." };
-  }
-  if (/password/i.test(raw) && /(6|8|short|length|characters)/i.test(raw)) {
-    return { ok: false, field: "password", message: "Eight characters or more." };
-  }
-  return { ok: false, message: "Could not change the password. Try again." };
-}
-
-// Typed code from the reset email. Supabase calls this verifyOtp with
-// type "recovery", handled through the same /auth/v1/verify endpoint.
-export async function verifyRecoveryCode({ email, code, sentAt }) {
-  const cleanEmail = String(email).trim().toLowerCase();
-  const token = String(code || "").trim().replace(/\s+/g, "");
-  if (!emailOk(cleanEmail)) return { ok: false, field: "email", message: "That email does not look right." };
-  if (!codeOk(token)) return { ok: false, field: "code", message: "Enter the code from your email." };
-
-  const res = await api("/auth/v1/verify", {
-    method: "POST",
-    body: { type: "recovery", email: cleanEmail, token }
-  });
-
-  if (res.offline) return { ok: false, message: "No connection. Check your network and try again." };
-  if (res.status === 429) {
-    return { ok: false, rateLimited: true, message: "Too many tries. Wait a minute, then try again." };
-  }
-  if (!res.ok) {
-    // Supabase returns the same expired error for a wrong, used, or old code.
-    // The local request time only picks the clearer message.
-    const old = sentAt && Date.now() - sentAt > CODE_EXPIRY_MS;
-    return {
-      ok: false,
-      field: "code",
-      code: old ? "expired" : "wrong",
-      message: old ? "That code has expired. Send a new reset email." : "That code is wrong or has expired. Try again."
-    };
-  }
-
-  const session = saveRecoverySession(res.json || {}, cleanEmail);
-  if (!session) return { ok: false, message: "Something went wrong. Try again." };
-  return { ok: true, session };
-}
-
-// Some Supabase projects send a ?code= link (PKCE) instead of a token fragment.
-// Exchange it with the saved verifier, or fall back to a token-hash verify.
-export async function exchangeRecoveryCode(code) {
-  const cleanCode = String(code || "").trim();
-  if (!cleanCode) return { ok: false, message: "That reset link did not work. Send a new reset email below." };
-  const verifier = readRecoveryVerifier();
-
-  const res = await api("/auth/v1/token?grant_type=pkce", {
-    method: "POST",
-    body: { auth_code: cleanCode, code_verifier: verifier || "" }
-  });
-  if (res.offline) return { ok: false, offline: true, message: "No connection. Check your network and try again." };
-  if (res.ok && res.json && res.json.access_token) {
-    clearRecoveryVerifier();
-    const session = saveRecoverySession(res.json);
-    if (session) return { ok: true, session };
-  }
-
-  if (!verifier) {
-    const verify = await api("/auth/v1/verify", {
-      method: "POST",
-      body: { type: "recovery", token_hash: cleanCode }
-    });
-    if (verify.ok && verify.json && verify.json.access_token) {
-      const session = saveRecoverySession(verify.json);
-      if (session) return { ok: true, session };
+  // A new account keeps the name from sign-up. If Supabase did not save it
+  // with the code request, set it now before the app reads the profile.
+  let finalName = session.name || "";
+  const wanted = String(name || "").trim();
+  if (!finalName && wanted.length >= 2) {
+    if (await saveName(session.access_token, wanted)) {
+      finalName = wanted;
+      saveSession({ ...session, name: wanted });
     }
   }
-
-  return {
-    ok: false,
-    message: verifier
-      ? "That reset link has expired or was already used. Send a new reset email below."
-      : "Open this reset link in the browser where you asked for it, or send a new reset email below."
-  };
-}
-
-/* ---------- recovery session, kept across reloads ---------- */
-
-function saveRecoveryVerifier(value) {
-  try {
-    if (value) localStorage.setItem(VERIFIER_KEY, String(value));
-  } catch {
-    /* the link can still be opened in another way */
-  }
-}
-
-function readRecoveryVerifier() {
-  try {
-    return localStorage.getItem(VERIFIER_KEY) || "";
-  } catch {
-    return "";
-  }
-}
-
-function clearRecoveryVerifier() {
-  try {
-    localStorage.removeItem(VERIFIER_KEY);
-  } catch {
-    /* nothing to clear */
-  }
-}
-
-export function setRecoveryVerifier(value) {
-  saveRecoveryVerifier(value);
+  return { ok: true, name: finalName };
 }
 
 /* ---------- sessions that last, and work offline ---------- */
@@ -535,49 +277,6 @@ export function adoptSession({ access_token, refresh_token, expires_in, expires_
   return session;
 }
 
-export function saveRecoverySession({ access_token, refresh_token, expires_in, expires_at }, emailFallback = "") {
-  if (!access_token) return null;
-  const claims = decodeJwt(access_token);
-  const session = {
-    access_token,
-    refresh_token: refresh_token || "",
-    email: claims.email || emailFallback || "",
-    user_id: claims.sub || "",
-    expires_at: expires_at || claims.exp || Math.floor(Date.now() / 1000) + (Number(expires_in) || 3600)
-  };
-  try {
-    // localStorage keeps the reset session across a reload or a new tab.
-    localStorage.setItem(RECOVERY_KEY, JSON.stringify(session));
-  } catch {
-    /* the reset screen can still ask for a new link */
-  }
-  return session;
-}
-
-export function readRecoverySession() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(RECOVERY_KEY) || "null");
-    if (!raw || typeof raw !== "object" || !raw.access_token) return null;
-    if (raw.expires_at && raw.expires_at * 1000 < Date.now()) {
-      clearRecoverySession();
-      rememberResetNotice("expired");
-      return null;
-    }
-    return raw;
-  } catch {
-    return null;
-  }
-}
-
-export function clearRecoverySession() {
-  try {
-    localStorage.removeItem(RECOVERY_KEY);
-  } catch {
-    /* nothing to clear */
-  }
-  clearRecoveryVerifier();
-}
-
 // Tell the server about a sign-out, but never wait for it: the device signs
 // out even with no network. The request goes through the service worker so a
 // 401 or 403 from an old revoked session is quiet in the page console. Both
@@ -607,7 +306,7 @@ function remoteSignOut(token) {
 export function signOut() {
   const current = readSession();
   clearSession();
-  clearRecoverySession();
+  clearLegacyResetKeys();
   if (current && current.access_token) remoteSignOut(current.access_token);
 }
 

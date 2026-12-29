@@ -45,7 +45,7 @@
         <ul>
           <li><b>Bytelette sets no cookies at all.</b> It does not use advertising cookies or tracking pixels.</li>
           <li><b>No ads, no selling.</b> Bytelette does not sell or rent your data, and shows no ads.</li>
-          <li><b>No marketing email.</b> Bytelette sends only account emails (sign-in, email confirmation and password reset). There is no pre-ticked marketing box and no newsletter.</li>
+          <li><b>No marketing email.</b> Bytelette sends only account emails (sign-in codes and email confirmation). There is no pre-ticked marketing box and no newsletter.</li>
           <li><b>Visit counts use no cookies and no personal data.</b> Bytelette counts page views and a few clicks for every visitor. There is no permission popup.</li>
           <li><b>You are in control.</b> Export your progress or delete your account in Account at any time.</li>
         </ul>
@@ -54,9 +54,9 @@
       <section class="privacy-section">
         <h2>What Bytelette keeps, and why</h2>
         <ul>
-          <li><b>Account email.</b> Used to sign you in, send sign-in and password reset emails, and contact you about your account. Bytelette sends no marketing email.</li>
+          <li><b>Account email.</b> Used to sign you in, send your 6-digit sign-in codes, and contact you about your account. Bytelette sends no marketing email.</li>
           <li><b>Display name.</b> Used to greet you and, if you add friends, to show your name to them.</li>
-          <li><b>Hashed password at Supabase.</b> Supabase Auth stores your password as a one-way hash to sign you in. Bytelette never sees or stores your plain password.</li>
+          <li><b>No passwords.</b> Bytelette does not ask for a password. Sign-in and sign-up use a 6-digit code sent to your email.</li>
           <li><b>Progress</b> (<code>public.progress</code>): finished lessons, streak, active days, saved code drafts, placement result, daily history, first-finish times and your sound preference. Used to save your place and sync it across devices.</li>
           <li><b>Daily scores</b> (<code>public.daily_scores</code>): the puzzle date, your answer, score, rarity and share percentages. Used to keep your Byte for Byte history and score.</li>
           <li><b>Friends and weekly play</b>: your username, friend code, streak and last active day (<code>public.profiles</code>), friend requests (<code>public.friend_requests</code>), friendships (<code>public.friendships</code>), weekly XP (<code>public.weekly_xp</code>), friend quests (<code>public.friend_quests</code>) and weekly league results (<code>public.weekly_results</code>). Used to show friends, quests and weekly results.</li>
@@ -68,15 +68,14 @@
         <h2>On your device</h2>
         <p>Bytelette sets no cookies. It saves these keys in your browser's local storage or session storage:</p>
         <ul>
-          <li><code>bytelette.session.v1</code> (local): your signed-in session. It holds your account id, email, display name, and the Supabase access and refresh tokens. The password is never stored on the device.</li>
+          <li><code>bytelette.session.v1</code> (local): your signed-in session. It holds your account id, email, display name, and the Supabase access and refresh tokens. No password is stored on the device.</li>
           <li><code>bytelette.v2</code> (local): your progress, streak, active days, saved code drafts, placement result, daily history, first-finish times and sound preference. <code>bytelette.v2.previous</code> is a short-lived backup copy used while syncing progress.</li>
           <li><code>bytelette.owner.v1</code> (local): the account id that owns the local progress.</li>
           <li><code>bytelette.pending.v1</code> (local): marks that local progress has changes waiting to sync. <code>bytelette.daily.pending.v1</code> holds Byte for Byte scores waiting to sync.</li>
           <li><code>bytelette.tour.v1</code> (local): your first-run tour step, kept per account.</li>
-          <li><code>bytelette.recovery.v1</code> and <code>bytelette.recovery.pkce.v1</code> (local): a temporary password reset session and its verifier while you reset your password.</li>
           <li><code>bytelette.analytics.sid.v1</code> (session): a random tab id for visit counts, created for this tab and removed when the tab closes.</li>
           <li><code>bytelette.lesson.view.v1</code> (session): the current slide or task in a lesson. <code>bytelette.daily-draft.v1</code> (session) holds a Byte for Byte draft in this tab, if present.</li>
-          <li><code>bytelette.signin.v1</code>, <code>bytelette.afterauth.v1</code> and <code>bytelette.reset.notice.v1</code> (session): sign-in progress, the page to open after sign-in, and a notice about a reset link.</li>
+          <li><code>bytelette.signin.v1</code> and <code>bytelette.afterauth.v1</code> (session): sign-in progress and the page to open after sign-in.</li>
           <li><code>bytelette.reloaded-for</code> (session): a small guard that stops reload loops after an update.</li>
         </ul>
         <p>Clearing site data in your browser removes all of these. <b>Delete my account</b> in Account also removes every <code>bytelette.*</code> key from this device.</p>
@@ -84,7 +83,7 @@
 
       <section class="privacy-section">
         <h2>Legal basis</h2>
-        <p><b>Contract.</b> Bytelette uses your account data (email, display name, hashed password, progress, daily scores, friends and weekly play) to give you the service you asked for: sign-in, saving and syncing progress, the daily game, and friends. If you do not give this data, Bytelette cannot run your account.</p>
+        <p><b>Contract.</b> Bytelette uses your account data (email, display name, progress, daily scores, friends and weekly play) to give you the service you asked for: sign-in, saving and syncing progress, the daily game, and friends. If you do not give this data, Bytelette cannot run your account.</p>
         <p><b>Visit counts.</b> Bytelette counts visits and a few clicks to see which pages and links help learners. These rows hold no personal data, set no cookies and are not linked to your account.</p>
         <p>Bytelette does not use your account data for advertising or marketing.</p>
       </section>
@@ -139,7 +138,7 @@
 
       <section class="privacy-section">
         <h2>Export and delete</h2>
-        <p><b>Export my progress</b> in Account downloads a JSON file to your device. It holds your account name and email, and your saved progress, daily history, drafts and preferences. It does not include your password or tokens.</p>
+        <p><b>Export my progress</b> in Account downloads a JSON file to your device. It holds your account name and email, and your saved progress, daily history, drafts and preferences. It does not include your tokens.</p>
         <p><b>Delete my account</b> in Account asks you to confirm first. It removes your Supabase user and their rows, including progress, daily scores, profile, friends, weekly XP, quests and league results. It then signs you out and clears Bytelette data on this device. This cannot be undone. Export your progress first if you want a copy. If you cannot sign in, email <a href="mailto:server.scripting.connect@gmail.com">server.scripting.connect@gmail.com</a> from the email on the account.</p>
       </section>
 

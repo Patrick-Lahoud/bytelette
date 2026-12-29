@@ -284,7 +284,7 @@ self.addEventListener("message", (event) => {
     self.skipWaiting();
     return;
   }
-  // Sign out through the worker. A session revoked by a password reset makes
+  // Sign out through the worker. A session revoked on the server makes
   // POST /auth/v1/logout return 401 or 403; the page treats that as already
   // signed out, and this keeps the browser from logging it as a page error.
   if (event.data && event.data.type === "bytelette:logout") {

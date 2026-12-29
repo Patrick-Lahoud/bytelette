@@ -12,11 +12,16 @@ const APP_ROUTE = /^#\/(daily|friends|path|categories|account|placement|placemen
 const FLOW_RENDER = {
   "#/start": "renderChoice",
   "#/login": "renderLoginEmail",
-  "#/login/choice": "renderLoginChoice",
-  "#/login/password": "renderPasswordLogin",
   "#/login/code": "renderCodeLogin",
-  "#/reset-password": "renderResetPassword",
   "#/join": "renderJoin"
+};
+
+// Old password pages from builds before the email-code-only sign in. Any
+// bookmark or email link to them now opens the email-code sign in.
+const OLD_FLOW_HASHES = {
+  "#/login/choice": "#/login",
+  "#/login/password": "#/login",
+  "#/reset-password": "#/login"
 };
 
 let active = null;
@@ -33,7 +38,7 @@ function setScreen(name) {
 function depthOf(hash) {
   if (!hash || hash === "#/") return 0;
   if (hash === "#/start") return 1;
-  if (hash === "#/join" || hash === "#/reset-password" || hash === "#/login" || hash.startsWith("#/login/")) return 2;
+  if (hash === "#/join" || hash === "#/login" || hash.startsWith("#/login/")) return 2;
   return 3;
 }
 
@@ -94,31 +99,22 @@ async function takeAuthHash() {
   const params = new URLSearchParams(raw.slice(1));
   const access = params.get("access_token");
   const refresh = params.get("refresh_token") || "";
-  const type = params.get("type") || "";
   const expiresIn = Number(params.get("expires_in")) || 3600;
   const expiresAt = Number(params.get("expires_at")) || 0;
   const hasError = params.get("error") || params.get("error_code");
   if (!access && !hasError) return null;
 
-  const auth = await loadAuth();
+  // Any link that signs the visitor in, including an old reset link, now
+  // just signs them in. There are no passwords to reset.
   if (access) {
-    if (type === "recovery") {
-      auth.saveRecoverySession({ access_token: access, refresh_token: refresh, expires_in: expiresIn, expires_at: expiresAt });
-      return "#/reset-password";
-    }
-    if (type === "signup" || type === "magiclink" || type === "email") {
-      const session = auth.adoptSession({ access_token: access, refresh_token: refresh, expires_in: expiresIn, expires_at: expiresAt });
-      if (session) {
-        import("./sync.js?v=228").then((mod) => mod.bootSync()).catch(() => {});
-        return takeNextPage() || "#/path";
-      }
+    const auth = await loadAuth();
+    const session = auth.adoptSession({ access_token: access, refresh_token: refresh, expires_in: expiresIn, expires_at: expiresAt });
+    if (session) {
+      import("./sync.js?v=228").then((mod) => mod.bootSync()).catch(() => {});
+      return takeNextPage() || "#/path";
     }
   }
-  if (hasError) {
-    const detail = `${params.get("error_code") || ""} ${params.get("error_description") || ""} ${params.get("error") || ""}`;
-    auth.rememberResetNotice(/expired|otp/i.test(detail) ? "expired" : "link");
-    return "#/reset-password";
-  }
+  if (hasError) return "#/login";
   return null;
 }
 
@@ -129,36 +125,6 @@ function cleanAuthQuery(targetHash) {
   }
   const qs = params.toString();
   history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${targetHash}`);
-}
-
-async function handleAuthQuery() {
-  const params = new URLSearchParams(location.search);
-  const code = params.get("code");
-  const tokenHash = params.get("token_hash");
-  const type = params.get("type") || "";
-  const hasError = params.get("error") || params.get("error_code");
-  if (!code && !tokenHash && !hasError) return null;
-
-  const auth = await loadAuth();
-  if (code) {
-    const result = await auth.exchangeRecoveryCode(code);
-    if (!result.ok) auth.rememberResetNotice(result.message || "link");
-    cleanAuthQuery("#/reset-password");
-    return "#/reset-password";
-  }
-  if (tokenHash && (type === "recovery" || !type)) {
-    const result = await auth.exchangeRecoveryCode(tokenHash);
-    if (!result.ok) auth.rememberResetNotice(result.message || "link");
-    cleanAuthQuery("#/reset-password");
-    return "#/reset-password";
-  }
-  if (hasError) {
-    const detail = `${params.get("error_code") || ""} ${params.get("error_description") || ""}`;
-    auth.rememberResetNotice(/expired|otp/i.test(detail) ? "expired" : "link");
-    cleanAuthQuery("#/reset-password");
-    return "#/reset-password";
-  }
-  return null;
 }
 
 /* ---------- screen modules on demand ---------- */
@@ -218,6 +184,11 @@ async function route(skipTrack = false) {
   }
   if (seq !== navSeq) return;
   if (taken) history.replaceState(null, "", `${location.pathname}${location.search}${taken}`);
+
+  if (OLD_FLOW_HASHES[location.hash]) {
+    location.hash = OLD_FLOW_HASHES[location.hash];
+    return;
+  }
 
   const hash = location.hash || "#/";
   const signed = isSignedIn();
@@ -296,15 +267,6 @@ async function handleSessionChange() {
   lastSigned = signed;
   const hash = location.hash || "#/";
   if (was && !signed) {
-    // Keep a reset screen open when only its recovery session remains.
-    if (hash === "#/reset-password") {
-      try {
-        const auth = await loadAuth();
-        if (auth.readRecoverySession()) return;
-      } catch (err) {
-        /* fall through to the normal route */
-      }
-    }
     if (hash === "#/daily" || hash === "#/friends") {
       route(true);
       return;
@@ -405,28 +367,10 @@ async function start() {
   installServiceWorker();
   await initI18n();
 
+  // An old link with ?error= or ?code= just opens the sign-in page clean.
   const authKeys = ["code", "token_hash", "error", "error_code"];
   const hasQuery = authKeys.some((key) => new URLSearchParams(location.search).has(key));
-  if (hasQuery) {
-    setScreen("flow");
-    view.innerHTML = `
-      <div class="flow">
-        <div class="flow-wrap">
-          <div class="flow-card"><p class="flow-sub">Checking your reset link…</p></div>
-        </div>
-      </div>`;
-    try {
-      await handleAuthQuery();
-    } catch (err) {
-      try {
-        const auth = await loadAuth();
-        auth.rememberResetNotice("link");
-      } catch (err2) {
-        /* the reset screen still lets the visitor ask again */
-      }
-      cleanAuthQuery("#/reset-password");
-    }
-  }
+  if (hasQuery) cleanAuthQuery("#/login");
 
   await route();
 }

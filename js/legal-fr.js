@@ -34,7 +34,7 @@ export const LEGAL_FR = {
         <ul>
           <li><b>Bytelette n'utilise aucun témoin (cookie).</b> Le site n'utilise pas de témoins publicitaires ni de pixels de suivi.</li>
           <li><b>Pas de publicité, pas de vente.</b> Bytelette ne vend ni ne loue vos données et n'affiche aucune publicité.</li>
-          <li><b>Pas de courriel marketing.</b> Bytelette envoie seulement des courriels liés au compte (connexion, confirmation de courriel et réinitialisation du mot de passe). Il n'y a pas de case marketing précochée ni d'infolettre.</li>
+          <li><b>Pas de courriel marketing.</b> Bytelette envoie seulement des courriels liés au compte (codes de connexion et confirmation de courriel). Il n'y a pas de case marketing précochée ni d'infolettre.</li>
           <li><b>Les compteurs de visites n'utilisent ni témoins ni données personnelles.</b> Bytelette compte les pages vues et quelques clics pour chaque visiteur. Il n'y a pas de fenêtre de permission.</li>
           <li><b>Vous gardez le contrôle.</b> Vous pouvez exporter vos progrès ou supprimer votre compte dans Compte, en tout temps.</li>
         </ul>
@@ -43,9 +43,9 @@ export const LEGAL_FR = {
       <section class="privacy-section">
         <h2>Ce que Bytelette garde, et pourquoi</h2>
         <ul>
-          <li><b>Courriel du compte.</b> Sert à vous connecter, à envoyer les courriels de connexion et de réinitialisation du mot de passe, et à communiquer avec vous au sujet de votre compte. Bytelette n'envoie aucun courriel marketing.</li>
+          <li><b>Courriel du compte.</b> Sert à vous connecter, à envoyer vos codes de connexion à 6 chiffres, et à communiquer avec vous au sujet de votre compte. Bytelette n'envoie aucun courriel marketing.</li>
           <li><b>Nom affiché.</b> Sert à vous saluer et, si vous ajoutez des amis, à montrer votre nom à ces personnes.</li>
-          <li><b>Mot de passe haché chez Supabase.</b> Supabase Auth garde votre mot de passe sous forme de hachage à sens unique pour vous connecter. Bytelette ne voit ni ne garde jamais votre mot de passe en clair.</li>
+          <li><b>Pas de mot de passe.</b> Bytelette ne demande pas de mot de passe. La connexion et l'inscription utilisent un code à 6 chiffres envoyé à votre courriel.</li>
           <li><b>Progrès</b> (<code>public.progress</code>) : leçons terminées, série, journées actives, brouillons de code enregistrés, résultat du test de niveau, historique du jeu quotidien, heures de première réussite et votre préférence de son. Sert à sauvegarder votre place et à la synchroniser entre vos appareils.</li>
           <li><b>Scores quotidiens</b> (<code>public.daily_scores</code>) : la date du casse-tête, votre réponse, votre score, la rareté et les pourcentages de partage. Sert à garder votre historique et votre score de Byte for Byte.</li>
           <li><b>Amis et jeu hebdomadaire</b> : votre nom d'utilisateur, votre code d'ami, votre série et votre dernier jour actif (<code>public.profiles</code>), les demandes d'amis (<code>public.friend_requests</code>), les amitiés (<code>public.friendships</code>), les XP hebdomadaires (<code>public.weekly_xp</code>), les quêtes d'amis (<code>public.friend_quests</code>) et les résultats de la ligue hebdomadaire (<code>public.weekly_results</code>). Sert à montrer les amis, les quêtes et les résultats de la semaine.</li>
@@ -57,15 +57,14 @@ export const LEGAL_FR = {
         <h2>Sur votre appareil</h2>
         <p>Bytelette n'utilise aucun témoin (cookie). Le site enregistre ces clés dans le stockage local ou le stockage de session de votre navigateur :</p>
         <ul>
-          <li><code>bytelette.session.v1</code> (local) : votre session de connexion. Elle contient l'identifiant de votre compte, votre courriel, votre nom affiché et les jetons d'accès et de renouvellement de Supabase. Le mot de passe n'est jamais gardé sur l'appareil.</li>
+          <li><code>bytelette.session.v1</code> (local) : votre session de connexion. Elle contient l'identifiant de votre compte, votre courriel, votre nom affiché et les jetons d'accès et de renouvellement de Supabase. Aucun mot de passe n'est gardé sur l'appareil.</li>
           <li><code>bytelette.v2</code> (local) : vos progrès, votre série, vos journées actives, vos brouillons de code enregistrés, votre résultat du test de niveau, votre historique du jeu quotidien, vos heures de première réussite et votre préférence de son. <code>bytelette.v2.previous</code> est une copie de secours temporaire utilisée pendant la synchronisation des progrès.</li>
           <li><code>bytelette.owner.v1</code> (local) : l'identifiant du compte à qui appartiennent les progrès locaux.</li>
           <li><code>bytelette.pending.v1</code> (local) : indique que les progrès locaux ont des changements à synchroniser. <code>bytelette.daily.pending.v1</code> contient les scores de Byte for Byte à synchroniser.</li>
           <li><code>bytelette.tour.v1</code> (local) : l'étape de votre visite guidée de départ, gardée par compte.</li>
-          <li><code>bytelette.recovery.v1</code> et <code>bytelette.recovery.pkce.v1</code> (local) : une session temporaire de réinitialisation du mot de passe et son vérificateur pendant que vous changez votre mot de passe.</li>
           <li><code>bytelette.analytics.sid.v1</code> (session) : un identifiant d'onglet aléatoire pour les compteurs de visites, créé pour cet onglet et supprimé quand l'onglet se ferme.</li>
           <li><code>bytelette.lesson.view.v1</code> (session) : la diapositive ou la tâche en cours dans une leçon. <code>bytelette.daily-draft.v1</code> (session) contient un brouillon de Byte for Byte dans cet onglet, s'il y en a un.</li>
-          <li><code>bytelette.signin.v1</code>, <code>bytelette.afterauth.v1</code> et <code>bytelette.reset.notice.v1</code> (session) : la progression de la connexion, la page à ouvrir après la connexion et un message au sujet d'un lien de réinitialisation.</li>
+          <li><code>bytelette.signin.v1</code> et <code>bytelette.afterauth.v1</code> (session) : la progression de la connexion et la page à ouvrir après la connexion.</li>
           <li><code>bytelette.reloaded-for</code> (session) : une petite protection qui empêche les rechargements en boucle après une mise à jour.</li>
         </ul>
         <p>Effacer les données du site dans votre navigateur supprime toutes ces clés. <b>Supprimer mon compte</b> dans Compte supprime aussi toutes les clés <code>bytelette.*</code> de cet appareil.</p>
@@ -73,7 +72,7 @@ export const LEGAL_FR = {
 
       <section class="privacy-section">
         <h2>Base légale</h2>
-        <p><b>Contrat.</b> Bytelette utilise les données de votre compte (courriel, nom affiché, mot de passe haché, progrès, scores quotidiens, amis et jeu hebdomadaire) pour vous fournir le service demandé : connexion, sauvegarde et synchronisation des progrès, jeu quotidien et amis. Sans ces données, Bytelette ne peut pas faire fonctionner votre compte.</p>
+        <p><b>Contrat.</b> Bytelette utilise les données de votre compte (courriel, nom affiché, progrès, scores quotidiens, amis et jeu hebdomadaire) pour vous fournir le service demandé : connexion, sauvegarde et synchronisation des progrès, jeu quotidien et amis. Sans ces données, Bytelette ne peut pas faire fonctionner votre compte.</p>
         <p><b>Compteurs de visites.</b> Bytelette compte les visites et quelques clics pour voir quelles pages et quels liens aident les personnes qui apprennent. Ces lignes ne contiennent aucune donnée personnelle, n'utilisent aucun témoin et ne sont pas reliées à votre compte.</p>
         <p>Bytelette n'utilise pas les données de votre compte pour la publicité ou le marketing.</p>
       </section>
@@ -128,7 +127,7 @@ export const LEGAL_FR = {
 
       <section class="privacy-section">
         <h2>Exporter et supprimer</h2>
-        <p><b>Exporter mes progrès</b> dans Compte télécharge un fichier JSON sur votre appareil. Il contient le nom et le courriel de votre compte, ainsi que vos progrès enregistrés, votre historique du jeu quotidien, vos brouillons et vos préférences. Il ne contient ni votre mot de passe ni vos jetons d'accès.</p>
+        <p><b>Exporter mes progrès</b> dans Compte télécharge un fichier JSON sur votre appareil. Il contient le nom et le courriel de votre compte, ainsi que vos progrès enregistrés, votre historique du jeu quotidien, vos brouillons et vos préférences. Il ne contient pas vos jetons d'accès.</p>
         <p><b>Supprimer mon compte</b> dans Compte vous demande d'abord de confirmer. Cette action supprime votre utilisateur Supabase et ses lignes, dont les progrès, les scores quotidiens, le profil, les amis, les XP hebdomadaires, les quêtes et les résultats de la ligue. Elle vous déconnecte ensuite et efface les données de Bytelette sur cet appareil. Cette action est irréversible. Exportez vos progrès d'abord si vous voulez une copie. Si vous ne pouvez pas vous connecter, écrivez à <a href="mailto:server.scripting.connect@gmail.com">server.scripting.connect@gmail.com</a> à partir du courriel du compte.</p>
       </section>
 
@@ -167,8 +166,8 @@ export const LEGAL_FR = {
         <h2>Règles du compte</h2>
         <ul>
           <li><b>Un compte par personne.</b> Ne créez pas de comptes supplémentaires pour contourner une limite, une suspension ou les règles.</li>
-          <li><b>Utilisez un vrai courriel que vous consultez.</b> C'est ce qui sert à vous connecter et à réinitialiser votre mot de passe.</li>
-          <li><b>Gardez votre mot de passe en sécurité.</b> Ne partagez pas votre mot de passe et ne laissez pas une autre personne utiliser votre compte. Dites-nous si vous croyez que quelqu'un l'a utilisé.</li>
+          <li><b>Utilisez un vrai courriel que vous consultez.</b> Nous envoyons un code à 6 chiffres à ce courriel chaque fois que vous vous connectez.</li>
+          <li><b>Gardez votre courriel en sécurité.</b> Il n'y a pas de mot de passe. Ne laissez pas une autre personne utiliser votre courriel ou votre compte. Dites-nous si vous croyez que quelqu'un l'a utilisé.</li>
           <li><b>Vous êtes responsable de l'activité sur votre compte.</b> Si vous partagez un appareil, déconnectez-vous quand vous avez terminé.</li>
         </ul>
         <p>En créant un compte, vous acceptez ces Conditions et l'Avis de confidentialité. Nous n'envoyons pas de courriel marketing et il n'y a aucune case marketing à cocher.</p>

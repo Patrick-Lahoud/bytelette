@@ -5,8 +5,9 @@ export const SUPABASE = {
   key: "sb_publishable_XSkY3BY3E6AnZU_Wdt20cA_CvqmKu9z"
 };
 
-// Sign-in code by email. The Supabase Magic Link email template prints a code
-// ({{ .Token }}) next to the sign-in link, with custom SMTP live. The code
+// Sign-in code by email. Bytelette has no passwords: sign-in and sign-up both
+// use a code sent by email. The Supabase Magic Link email template prints the
+// code ({{ .Token }}) next to the sign-in link, with custom SMTP live. The code
 // length is set in the Supabase project (6 digits by default), so accept any
 // code from 6 to 10 digits and keep the sign-in link working too.
 export const EMAIL_CODE_LIVE = true;

@@ -60,7 +60,7 @@
       var hash = location.hash || "";
       if (saved) document.body.dataset.screen = "app";
       else if (/^#\/(daily|friends)(\/|$)/.test(hash)) document.body.dataset.screen = "app";
-      else if (/^#\/(reset-password|login|join|start)(\/|$)/.test(hash) || /^#access_token=/.test(hash)) document.body.dataset.screen = "flow";
+      else if (/^#\/(login|join|start)(\/|$)/.test(hash) || /^#access_token=/.test(hash)) document.body.dataset.screen = "flow";
     } catch (e) {}
   </script>
   <header class="topbar">
