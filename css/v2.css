@@ -1578,9 +1578,20 @@ body.has-takeover .tour-card { display: none; }
 .top-meta { display: flex; align-items: center; gap: 8px; }
 .top-meta .lang-switch button { min-height: 34px; padding: 0 11px; font-size: 13px; }
 .land-top-actions .lang-switch button { min-height: 38px; }
-.account-lang-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0 2px; }
-.account-lang-row .switch-text { display: grid; gap: 2px; text-align: left; }
+.flow-top-actions { display: flex; align-items: center; gap: 8px; }
+.flow-top-actions .lang-switch button { min-height: 38px; }
+.account-lang-row {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--bg-deep);
+  box-shadow: inset 0 0 0 1px var(--cream-a050);
+}
+.account-lang-row .switch-text { display: grid; gap: 2px; min-width: 0; text-align: left; }
 .account-lang-row .switch-text span { color: var(--mute); font-size: 13.5px; line-height: 1.35; }
+.account-lang-row .lang-switch { display: flex; width: 100%; background: var(--c-241c15); box-shadow: inset 0 0 0 1px var(--cream-a060); }
+.account-lang-row .lang-switch button { flex: 1 1 0; min-height: 38px; }
 .privacy-head-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .lang-switch { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: var(--bg-deep); box-shadow: inset 0 0 0 1px var(--cream-a060); }
 .lang-switch button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--mute); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }

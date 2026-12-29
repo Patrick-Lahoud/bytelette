@@ -5644,7 +5644,8 @@ html:has(body.has-takeover) { overflow: hidden; }
   .account-card .switch-row,
   .account-card .volume-row { padding: 10px 12px; border-radius: 14px; }
   .account-card .account-hint { margin: 0; font-size: 12.5px; line-height: 1.35; }
-  .account-card .account-lang-row { padding: 6px 0 0; }
+  .account-card .account-lang-row { gap: 10px; padding: 10px 12px; border-radius: 14px; }
+  .account-card .account-lang-row .lang-switch button { min-height: 44px; padding: 0 10px; }
   .account-card .account-tour { margin-top: 0; }
   .account-data { gap: 8px; }
   .account-card .account-confirm { padding: 12px; }
