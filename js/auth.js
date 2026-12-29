@@ -3,7 +3,7 @@
 // network. The session stays on the device. Bytelette has no passwords:
 // sign-in and sign-up both use a short code sent to the email.
 
-import { SUPABASE, EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=228";
+import { SUPABASE, EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=229";
 import {
   SESSION_STORAGE_KEY,
   readSession,
@@ -11,7 +11,7 @@ import {
   currentAccount,
   isSignedIn,
   announceSession
-} from "./session.js?v=228";
+} from "./session.js?v=229";
 
 const TIMEOUT = 12000;
 

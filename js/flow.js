@@ -9,14 +9,14 @@ import {
   requestEmailCode,
   verifyEmailCode,
   takeNextPage
-} from "./auth.js?v=228";
-import { EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=228";
-import { bootSync, hasLocalProgress, savePlacement } from "./sync.js?v=228";
-import { EXPERIENCE_OPTIONS } from "./placement.js?v=228";
-import { brandMarkSvg } from "./brand.js?v=228";
-import { trackEvent } from "./analytics.js?v=228";
-import { burst } from "./motion.js?v=228";
-import { playSound, primeSound } from "./sound.js?v=228";
+} from "./auth.js?v=229";
+import { EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=229";
+import { bootSync, hasLocalProgress, savePlacement } from "./sync.js?v=229";
+import { EXPERIENCE_OPTIONS } from "./placement.js?v=229";
+import { brandMarkSvg } from "./brand.js?v=229";
+import { trackEvent } from "./analytics.js?v=229";
+import { burst } from "./motion.js?v=229";
+import { playSound, primeSound } from "./sound.js?v=229";
 
 const esc = (value) =>
   String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -161,9 +161,23 @@ function shake(node) {
 }
 
 function flowTop(backHref, backText = "← Back") {
+  let signedIn = false;
+  try {
+    signedIn = !!localStorage.getItem("bytelette.session.v1");
+  } catch (err) {
+    signedIn = false;
+  }
+  // The language switch stays on signed-out screens only. Signed-in users
+  // change language from the Account tab.
+  const langSwitch = signedIn
+    ? ""
+    : `<span class="lang-switch"><button type="button" data-lang-switch data-no-sound aria-label="Switch language to French (Canada)">Français</button></span>`;
   return `<div class="flow-top">
     ${BRAND}
-    <a class="flow-back" href="${backHref}">${backText}</a>
+    <div class="flow-top-actions">
+      ${langSwitch}
+      <a class="flow-back" href="${backHref}">${backText}</a>
+    </div>
   </div>`;
 }
 
