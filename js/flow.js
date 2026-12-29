@@ -9,14 +9,14 @@ import {
   requestEmailCode,
   verifyEmailCode,
   takeNextPage
-} from "./auth.js?v=228";
-import { EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=228";
-import { bootSync, hasLocalProgress, savePlacement } from "./sync.js?v=228";
-import { EXPERIENCE_OPTIONS } from "./placement.js?v=228";
-import { brandMarkSvg } from "./brand.js?v=228";
-import { trackEvent } from "./analytics.js?v=228";
-import { burst } from "./motion.js?v=228";
-import { playSound, primeSound } from "./sound.js?v=228";
+} from "./auth.js?v=229";
+import { EMAIL_CODE_MIN_LENGTH, EMAIL_CODE_MAX_LENGTH } from "./config.js?v=229";
+import { bootSync, hasLocalProgress, savePlacement } from "./sync.js?v=229";
+import { EXPERIENCE_OPTIONS } from "./placement.js?v=229";
+import { brandMarkSvg } from "./brand.js?v=229";
+import { trackEvent } from "./analytics.js?v=229";
+import { burst } from "./motion.js?v=229";
+import { playSound, primeSound } from "./sound.js?v=229";
 
 const esc = (value) =>
   String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
