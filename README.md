@@ -9,7 +9,7 @@ This manual covers how to run it, run the audits and gates, cut a release, handl
 The site is plain HTML, CSS and JavaScript. There is no build step or server code.
 
 ```sh
-python3 -m http.server 3000 --bind 0.0.0.0 --directory out/v2-b226
+python3 -m http.server 3000 --bind 0.0.0.0 --directory out/v2-b228
 ```
 
 Open `http://localhost:3000/`. Replace `v2-b217` with the build folder you want to test.
@@ -74,7 +74,7 @@ node tools/check-logic-specs.mjs --no-write
 
 This scans every unit task, placement task and Byte for Byte task. It runs good and bad Python models with real `python3`, checks hidden alternative inputs, and catches output cheats (hardcoded prints, copied expected text, stub functions). It writes `js/logic-cases.js`, `tools/logic-coverage.json` and `tools/logic-coverage.md` unless you pass `--no-write`; use `--no-write` because the content job owns `js/logic-cases.js`. A full run takes about three minutes; `--only=basics,numbers` checks chosen units.
 
-Current baseline (build 226): 1794/1794 unit specs checked by the original spec files (34 base + 1760 unit files), 7164/7164 unit cheat models caught, 16/16 placement specs verified, 64/64 placement cheat models caught, 60/60 daily tasks checked. The 259 newer logic items added in build 221 are verified by the extra verifier below.
+Current baseline (build 228): 1794/1794 unit specs checked by the original spec files (34 base + 1760 unit files), 7164/7164 unit cheat models caught, 16/16 placement specs verified, 64/64 placement cheat models caught, 60/60 daily tasks checked. The 259 newer logic items added in build 221 are verified by the extra verifier below.
 
 ### 2b. Extra hidden-logic verifier
 
@@ -87,12 +87,12 @@ This checks every entry in `tools/extra/*.json` in real `python3`. Every good mo
 ### 3. Headless lesson audit
 
 ```sh
-node tools/audit-lessons.mjs out/v2-b226
+node tools/audit-lessons.mjs out/v2-b228
 ```
 
 This drives the real grading engine from the site folder: `js/grader.js` and the Python wrapper and logic runner taken from `js/python-worker.js`, run in real `python3`. For every logic-checked item it runs a wrong-output answer (must fail the output check) and a right-output cheat (hardcoded print, copied expected text or stub function; must still fail overall). It also runs 8 grader hardening self-tests and checks the `logicCasesFor` lookup from `js/course-meta.js` for every category id.
 
-Current baseline (build 226): 2929/2929 logic-checked items (2913 unit entries + 16 placement), wrong-output rejected 2929/2929, right-output cheats rejected 2929/2929 (hardcoded print 976, copied text 976, stub 977), bands logic 61 / rule 2868 / fail 0, self-test 8/8, lookup 77/77 category ids (27 units use module-name keys), 2900/2900 unit logic items reached, placement 16/16; about 5 s.
+Current baseline (build 228): 2929/2929 logic-checked items (2913 unit entries + 16 placement), wrong-output rejected 2929/2929, right-output cheats rejected 2929/2929 (hardcoded print 976, copied text 976, stub 977), bands logic 61 / rule 2868 / fail 0, self-test 8/8, lookup 77/77 category ids (27 units use module-name keys), 2900/2900 unit logic items reached, placement 16/16; about 5 s.
 
 ### 4. Plain content gates
 
@@ -112,10 +112,10 @@ node tools/check-daily.mjs
 ### 5. Release gate
 
 ```sh
-node tools/check-release.mjs out/v2-b226
+node tools/check-release.mjs out/v2-b228
 ```
 
-`out/v2-b226` is the shipped site folder inside the package. Pass `--no-audit` to skip the headless lesson audit for a quick static check; with no folder argument the tool checks the newest `out/v2-b<number>` folder.
+`out/v2-b228` is the shipped site folder inside the package. Pass `--no-audit` to skip the headless lesson audit for a quick static check; with no folder argument the tool checks the newest `out/v2-b<number>` folder.
 
 It fails with exit code 1 when:
 
@@ -158,8 +158,8 @@ Test the changed screens in a real browser at 390x844 (phone) and 1440x900 (desk
 
 The site is static files. There is no server to build or restart.
 
-1. Finish the gates and build the shipped folder (`out/v2-b226`). Apply any new SQL file in `supabase/migrations/` in the Supabase SQL editor first.
-2. Deploy the shipped files to your static host (for example Surge: `npx surge out/v2-b226`). Deploy only the site files, not `README.md`, `plans/`, `tools/`, `supabase/`, `CNAME` or `content-logic-report.md`. Keep `robots.txt` and `sitemap.xml` at the site root. Do not put secrets in the site folder.
+1. Finish the gates and build the shipped folder (`out/v2-b228`). Apply any new SQL file in `supabase/migrations/` in the Supabase SQL editor first.
+2. Deploy the shipped files to your static host (for example Surge: `npx surge out/v2-b228`). Deploy only the site files, not `README.md`, `plans/`, `tools/`, `supabase/`, `CNAME` or `content-logic-report.md`. Keep `robots.txt` and `sitemap.xml` at the site root. Do not put secrets in the site folder.
 3. Do not deploy from a normal build task unless the user asks. Deploy is a separate manual step.
 4. Open the live site after deploy and check: footer build number, Privacy/Terms links, a lesson and Run, sound, reference sheet, Byte for Byte, Account, Friends, the service worker reload to the new build, and that no visit count popup appears.
 
@@ -171,8 +171,8 @@ Bytelette sets no cookies. Do not add `document.cookie` writes or third-party sc
 
 ### What is stored
 
-- **On the device:** the sign-in session in `localStorage` (account id, email, name, Supabase tokens; never the password), progress under `bytelette.v2` (lessons, streak, days, drafts, placement, daily history, activity, sound preference and volume), small helpers (lesson position, sign-in progress, tour record), and the analytics tab id (`bytelette.analytics.sid.v1`, session storage).
-- **In Supabase:** Auth users (email, display name, hashed password); `public.progress`; `public.daily_scores`; `public.profiles` (username, friend code, streak, last active); `public.friend_requests`, `public.friendships`, `public.weekly_xp`, `public.friend_quests`, `public.weekly_results`.
+- **On the device:** the sign-in session in `localStorage` (account id, email, name, Supabase tokens; no passwords exist), progress under `bytelette.v2` (lessons, streak, days, drafts, placement, daily history, activity, sound preference and volume), small helpers (lesson position, sign-in progress, tour record), and the analytics tab id (`bytelette.analytics.sid.v1`, session storage).
+- **In Supabase:** Auth users (email, display name; no passwords are used); `public.progress`; `public.daily_scores`; `public.profiles` (username, friend code, streak, last active); `public.friend_requests`, `public.friendships`, `public.weekly_xp`, `public.friend_quests`, `public.weekly_results`.
 - **Visit counts (no cookies, no personal data):** `public.visits` and `public.click_events` hold path, referrer hostname, UTM tags, a random per-tab id, device class and outbound host. No IP, email, user id or cookies. There is no permission popup. Visit rows are kept for 12 months, then deleted.
 - **Third parties:** Supabase (database and sign-in; project database in Boardman, Oregon, United States), Surge (static host) and jsDelivr (Pyodide runtime) receive normal request details. Fonts are self-hosted; no Google Fonts request. Python code runs in the browser. Bytelette sells no data, shows no ads and sends no marketing email.
 - Contact: Patrick Lahoud, Ontario, Canada, server.scripting.connect@gmail.com.
@@ -181,7 +181,7 @@ Row level security limits each account's rows to that account and, for public fr
 
 ### Sign out
 
-Account → **Sign out** clears the local session and recovery keys on the device first, so sign out works offline. The browser then sends `POST /auth/v1/logout` through `sw.js` (a service worker message) instead of a page `fetch`. A 204 ends the server session. A 401 or 403 means the token was already revoked (for example by a password reset): treat it as already signed out. The service worker keeps that response out of the page console.
+Account → **Sign out** clears the local session and old reset keys on the device first, so sign out works offline. The browser then sends `POST /auth/v1/logout` through `sw.js` (a service worker message) instead of a page `fetch`. A 204 ends the server session. A 401 or 403 means the token was already revoked: treat it as already signed out. The service worker keeps that response out of the page console.
 
 ### Delete my account
 
@@ -194,7 +194,7 @@ The browser never holds a service key. If the migration has not been applied, th
 
 ### Export my progress
 
-Account → **Export my progress** builds a JSON file on the device from the local progress copy and downloads it as `bytelette-progress-YYYY-MM-DD.json`. It contains `app`, `build`, `exportedAt`, `account` (name and email) and `progress` (completed lessons, streak, days, drafts, placement, daily history, activity, sound preference and volume). It makes no network call and never includes a password or token.
+Account → **Export my progress** builds a JSON file on the device from the local progress copy and downloads it as `bytelette-progress-YYYY-MM-DD.json`. It contains `app`, `build`, `exportedAt`, `account` (name and email) and `progress` (completed lessons, streak, days, drafts, placement, daily history, activity, sound preference and volume). It makes no network call and never includes a token.
 
 ## Where the secrets live
 

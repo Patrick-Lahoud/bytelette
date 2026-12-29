@@ -1,13 +1,13 @@
 // Placement picker and ladder. Loaded only when placement opens.
 
-import { CATEGORIES } from "../course-meta.js?v=227";
-import { preload, isPythonReady, runPython } from "../python.js?v=227";
-import { renderQuestion } from "../question.js?v=227";
-import { sameOutput, gradeOutput, isOpenTask, firstLogicFailure, logicFailText, logicFailCompare } from "../grader.js?v=227";
-import { playSound, primeSound } from "../sound.js?v=227";
-import { EXPERIENCE_OPTIONS, startLadder, ladderTask, ladderResult } from "../placement.js?v=227";
-import { reduceMotion } from "../motion.js?v=227";
-import { view, state, saveState, setActive, ICON, esc, openDrawer } from "../app.js?v=227";
+import { CATEGORIES } from "../course-meta.js?v=228";
+import { preload, isPythonReady, runPython } from "../python.js?v=228";
+import { renderQuestion } from "../question.js?v=228";
+import { sameOutput, gradeOutput, isOpenTask, firstLogicFailure, logicFailText, logicFailCompare } from "../grader.js?v=228";
+import { playSound, primeSound } from "../sound.js?v=228";
+import { EXPERIENCE_OPTIONS, startLadder, ladderTask, ladderResult } from "../placement.js?v=228";
+import { reduceMotion } from "../motion.js?v=228";
+import { view, state, saveState, setActive, ICON, esc, openDrawer } from "../app.js?v=228";
 
 let placement = null;
 
